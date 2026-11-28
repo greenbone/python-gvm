@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 
+import ssl
 import unittest
 from unittest.mock import MagicMock
 
@@ -12,6 +13,14 @@ from gvm.connections import (
 )
 from gvm.connections._connection import AbstractGvmConnection
 from gvm.errors import GvmError
+
+REMOTE_CLOSED_ERRORS = (
+    BrokenPipeError("Broken pipe"),
+    ConnectionResetError("Connection reset"),
+    ConnectionAbortedError("Connection aborted"),
+    ssl.SSLEOFError("EOF occurred in violation of protocol"),
+    ssl.SSLZeroReturnError("TLS/SSL connection has been closed (EOF)"),
+)
 
 
 class DummyConnection(AbstractGvmConnection):
@@ -43,16 +52,30 @@ class GvmConnectionTestCase(unittest.TestCase):
         with self.assertRaises(GvmError, msg="Remote closed the connection"):
             connection.read()
 
-    def test_read_connection_reset(self):
+    def test_read_remote_closed(self):
+        for error in REMOTE_CLOSED_ERRORS:
+            with self.subTest(error=type(error).__name__):
+                read_mock = MagicMock()
+                read_mock.side_effect = error
+
+                connection = DummyConnection()
+                connection._read = read_mock
+
+                with self.assertRaisesRegex(
+                    GvmError, "^Remote closed the connection. Error was "
+                ) as cm:
+                    connection.read()
+
+                self.assertIs(cm.exception.__cause__, error)
+
+    def test_read_other_ssl_error_is_not_wrapped(self):
         read_mock = MagicMock()
-        read_mock.side_effect = ConnectionResetError("Connection reset")
+        read_mock.side_effect = ssl.SSLError("bad record mac")
 
         connection = DummyConnection()
         connection._read = read_mock
 
-        with self.assertRaisesRegex(
-            GvmError, "^Remote closed the connection. Error was "
-        ):
+        with self.assertRaises(ssl.SSLError):
             connection.read()
 
     def test_send_not_connected(self):
@@ -62,11 +85,7 @@ class GvmConnectionTestCase(unittest.TestCase):
             connection.send(b"<gmp/>")
 
     def test_send_remote_closed(self):
-        for error in (
-            BrokenPipeError("Broken pipe"),
-            ConnectionResetError("Connection reset"),
-            ConnectionAbortedError("Connection aborted"),
-        ):
+        for error in REMOTE_CLOSED_ERRORS:
             with self.subTest(error=type(error).__name__):
                 connection = DummyConnection()
                 connection._socket = MagicMock()
@@ -78,6 +97,14 @@ class GvmConnectionTestCase(unittest.TestCase):
                     connection.send(b"<gmp/>")
 
                 self.assertIs(cm.exception.__cause__, error)
+
+    def test_send_other_ssl_error_is_not_wrapped(self):
+        connection = DummyConnection()
+        connection._socket = MagicMock()
+        connection._socket.sendall.side_effect = ssl.SSLError("bad record mac")
+
+        with self.assertRaises(ssl.SSLError):
+            connection.send(b"<gmp/>")
 
     def test_send_other_os_error_is_not_wrapped(self):
         connection = DummyConnection()

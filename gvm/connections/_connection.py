@@ -4,6 +4,7 @@
 
 import logging
 import socket as socketlib
+import ssl
 from abc import ABC, abstractmethod
 from time import time
 from typing import Protocol, runtime_checkable
@@ -15,6 +16,14 @@ BUF_SIZE = 16 * 1024
 DEFAULT_TIMEOUT = 60  # in seconds
 
 logger = logging.getLogger(__name__)
+
+# Errors raised by a socket if the remote server has closed the connection.
+# The SSL errors are raised by TLS sockets and aren't ConnectionErrors.
+REMOTE_CLOSED_ERRORS = (
+    ConnectionError,
+    ssl.SSLEOFError,
+    ssl.SSLZeroReturnError,
+)
 
 
 @runtime_checkable
@@ -93,7 +102,7 @@ class AbstractGvmConnection(ABC):
 
         try:
             self._socket.sendall(data)
-        except ConnectionError as e:
+        except REMOTE_CLOSED_ERRORS as e:
             # Connection was closed by server, e.g. after an error response
             raise GvmError(
                 f"Remote closed the connection. Error was {e}"
@@ -111,7 +120,7 @@ class AbstractGvmConnection(ABC):
 
         try:
             data = self._read()
-        except ConnectionError as e:
+        except REMOTE_CLOSED_ERRORS as e:
             # Connection was reset by server
             raise GvmError(
                 f"Remote closed the connection. Error was {e}"
