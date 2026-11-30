@@ -114,6 +114,26 @@ class Agents:
         valid_value(hb, "interval_in_seconds", "heartbeat.")
         valid_value(hb, "miss_until_inactive", "heartbeat.")
 
+        if "file_search" in config:
+            file_search = valid_map(config, "file_search", "")
+            if "excluded_paths" in file_search:
+                excluded_paths = file_search["excluded_paths"]
+                if not isinstance(excluded_paths, Sequence) or isinstance(
+                    excluded_paths, (str, bytes)
+                ):
+                    raise InvalidArgumentType(
+                        function=caller,
+                        argument="config.file_search.excluded_paths",
+                        arg_type="Sequence[str]",
+                    )
+                for path in excluded_paths:
+                    if not isinstance(path, str):
+                        raise InvalidArgumentType(
+                            function=caller,
+                            argument="config.file_search.excluded_paths",
+                            arg_type="str",
+                        )
+
     @classmethod
     def _validate_config_defaults(
         cls, config_defaults: Mapping[str, Any], *, caller: str
@@ -195,6 +215,9 @@ class Agents:
                     "interval_in_seconds": 300,
                     "miss_until_inactive": 1,
                 },
+                "file_search": {
+                    "excluded_paths": ["/opt/private"],
+                },
             }
 
         Args:
@@ -202,6 +225,9 @@ class Agents:
                 should be appended.
             config: Mapping containing the agent configuration fields to
                 serialize.
+                The optional file_search.excluded_paths field accepts a
+                sequence of path strings. An empty sequence clears exclusions.
+                Path text is sent without extra backslash conversion.
             wrapper_tag: Optional wrapper element name. If None, fields are
                 appended directly to parent.
         """
@@ -264,6 +290,16 @@ class Agents:
         cls._add_element(
             xml_hb, "miss_until_inactive", hb.get("miss_until_inactive")
         )
+
+        if "file_search" in config:
+            file_search = config["file_search"]
+            xml_file_search = xml_config.add_element("file_search")
+            if "excluded_paths" in file_search:
+                xml_excluded_paths = xml_file_search.add_element(
+                    "excluded_paths", attrs={"is_list": "1"}
+                )
+                for path in file_search["excluded_paths"]:
+                    cls._add_element(xml_excluded_paths, "item", path)
 
     @classmethod
     def _append_config_defaults(
@@ -351,6 +387,9 @@ class Agents:
                   "heartbeat": {
                       "interval_in_seconds": 300,
                       "miss_until_inactive": 1,
+                  },
+                  "file_search": {
+                      "excluded_paths": ["/opt/private"],
                   },
                 }
             comment: Optional comment for the change.
@@ -442,6 +481,9 @@ class Agents:
                         "heartbeat": {
                             "interval_in_seconds": 300,
                             "miss_until_inactive": 1,
+                        },
+                        "file_search": {
+                            "excluded_paths": ["/opt/private"],
                         },
                     },
                     "agent_control_defaults": {
