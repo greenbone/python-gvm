@@ -2,6 +2,11 @@
 #
 #  SPDX-License-Identifier: GPL-3.0-or-later
 
+from gvm.protocols.gmp.requests.next._active_directory import (
+    ActiveDirectory,
+    ActiveDirectoryObjectType,
+    ActiveDirectorySearchScope,
+)
 from gvm.protocols.gmp.requests.next._agent_groups import AgentGroups
 from gvm.protocols.gmp.requests.next._agent_installer_instructions import (
     AgentInstallerInstructionLanguageType,
@@ -11,6 +16,7 @@ from gvm.protocols.gmp.requests.next._agents import Agents
 from gvm.protocols.gmp.requests.next._audit_report import AuditReport
 from gvm.protocols.gmp.requests.next._credential_stores import CredentialStores
 from gvm.protocols.gmp.requests.next._credentials import (
+    ActiveDirectoryTlsMode,
     Credentials,
     CredentialStoreCredentialType,
     CredentialType,
@@ -53,7 +59,11 @@ from gvm.protocols.gmp.requests.next._report_vulnerabilities import (
     ReportVulnerabilities,
 )
 from gvm.protocols.gmp.requests.next._scan_report import ScanReports
-from gvm.protocols.gmp.requests.next._targets import AliveTest, Targets
+from gvm.protocols.gmp.requests.next._targets import (
+    AliveTest,
+    Targets,
+    TargetSource,
+)
 from gvm.protocols.gmp.requests.next._tasks import Tasks
 from gvm.protocols.gmp.requests.next._timezones import (
     Timezones,
@@ -130,6 +140,10 @@ from ..v227 import (
 )
 
 __all__ = (
+    "ActiveDirectory",
+    "ActiveDirectoryObjectType",
+    "ActiveDirectorySearchScope",
+    "ActiveDirectoryTlsMode",
     "AgentGroups",
     "AgentInstallerInstructionLanguageType",
     "AgentInstallerInstructions",
@@ -210,6 +224,7 @@ __all__ = (
     "SystemReports",
     "TLSCertificates",
     "Tags",
+    "TargetSource",
     "Targets",
     "Tasks",
     "TicketStatus",
