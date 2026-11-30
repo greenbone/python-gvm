@@ -133,6 +133,9 @@ class GMPNext(GMPv227[T]):
             authorized: Whether the agent is authorized.
             update_to_latest: Whether the agent is allowed to update to latest automatically.
             config: Nested config for Agent Controller.
+                Optional file_search.excluded_paths contains a sequence of
+                path strings. Use an empty sequence to clear excluded paths.
+                Paths are sent as provided.
             comment: Optional comment for the change.
         """
         return self._send_request_and_transform_response(
@@ -166,6 +169,9 @@ class GMPNext(GMPv227[T]):
         Args:
             agent_control_id: The agent control UUID.
             config: Nested config for Agent Controller.
+                Optional agent_defaults.file_search.excluded_paths contains
+                a sequence of path strings. Use an empty sequence to clear
+                excluded paths. Paths are sent as provided.
         """
         return self._send_request_and_transform_response(
             Agents.modify_agent_control_scan_config(

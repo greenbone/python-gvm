@@ -2,6 +2,8 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+from copy import deepcopy
+
 from gvm.errors import InvalidArgumentType, RequiredArgument
 
 
@@ -933,3 +935,137 @@ class GmpModifyAgentControllerScanConfigTestMixin:
             self.gmp.modify_agent_control_scan_config(
                 "fb6451bf-ec5a-45a8-8bab-5cf4b862e51b", config=cfg
             )
+
+    def test_modify_agent_control_scan_config_file_search_serialization(self):
+        agent_config = {
+            "agent_control": {
+                "retry": {
+                    "attempts": 6,
+                    "delay_in_seconds": 60,
+                    "max_jitter_in_seconds": 10,
+                }
+            },
+            "agent_script_executor": {
+                "bulk_size": 2,
+                "bulk_throttle_time_in_ms": 300,
+                "indexer_dir_depth": 100,
+                "scheduler_cron_time": [
+                    {"cron": "0 */12 * * *", "max_delay_seconds": 30}
+                ],
+            },
+            "heartbeat": {"interval_in_seconds": 300, "miss_until_inactive": 1},
+        }
+
+        cases = (
+            (None, b""),
+            ({}, b"<file_search/>"),
+            (
+                {"excluded_paths": []},
+                b'<file_search><excluded_paths is_list="1"/></file_search>',
+            ),
+            (
+                {
+                    "excluded_paths": [
+                        r"C:\ProgramData\Example\Cache",
+                        r"C:\\ProgramData\\Example\\Cache",
+                        r"\\server\share",
+                        "/opt/<private> & cache",
+                    ]
+                },
+                b'<file_search><excluded_paths is_list="1">'
+                rb"<item>C:\ProgramData\Example\Cache</item>"
+                rb"<item>C:\\ProgramData\\Example\\Cache</item>"
+                rb"<item>\\server\share</item>"
+                b"<item>/opt/&lt;private&gt; &amp; cache</item>"
+                b"</excluded_paths></file_search>",
+            ),
+        )
+        for file_search, expected_xml in cases:
+            with self.subTest(file_search=file_search):
+                config = deepcopy(agent_config)
+                if file_search is not None:
+                    config["file_search"] = deepcopy(file_search)
+                unchanged = deepcopy(config)
+                self.gmp.modify_agent_control_scan_config(
+                    "3b4be213-281f-49ee-b457-5a5f34f71510",
+                    config={
+                        "agent_defaults": config,
+                        "agent_control_defaults": {"update_to_latest": False},
+                    },
+                )
+
+                self.connection.send.has_been_called_with(
+                    b'<modify_agent_control_scan_config agent_control_id="3b4be213-281f-49ee-b457-5a5f34f71510">'
+                    b"<config_defaults><agent_defaults>"
+                    b"<agent_control><retry>"
+                    b"<attempts>6</attempts>"
+                    b"<delay_in_seconds>60</delay_in_seconds>"
+                    b"<max_jitter_in_seconds>10</max_jitter_in_seconds>"
+                    b"</retry></agent_control>"
+                    b"<agent_script_executor>"
+                    b"<bulk_size>2</bulk_size>"
+                    b"<bulk_throttle_time_in_ms>300</bulk_throttle_time_in_ms>"
+                    b"<indexer_dir_depth>100</indexer_dir_depth>"
+                    b'<scheduler_cron_time is_list="1"><item>'
+                    b"<cron>0 */12 * * *</cron>"
+                    b"<max_delay_seconds>30</max_delay_seconds>"
+                    b"</item></scheduler_cron_time>"
+                    b"</agent_script_executor>"
+                    b"<heartbeat><interval_in_seconds>300</interval_in_seconds>"
+                    b"<miss_until_inactive>1</miss_until_inactive></heartbeat>"
+                    + expected_xml
+                    + b"</agent_defaults><agent_control_defaults>"
+                    b"<update_to_latest>0</update_to_latest>"
+                    b"</agent_control_defaults></config_defaults>"
+                    b"</modify_agent_control_scan_config>"
+                )
+                self.assertEqual(config, unchanged)
+
+    def test_modify_agent_control_scan_config_invalid_file_search_raises(self):
+        agent_config = {
+            "agent_control": {
+                "retry": {
+                    "attempts": 6,
+                    "delay_in_seconds": 60,
+                    "max_jitter_in_seconds": 10,
+                }
+            },
+            "agent_script_executor": {
+                "bulk_size": 2,
+                "bulk_throttle_time_in_ms": 300,
+                "indexer_dir_depth": 100,
+                "scheduler_cron_time": [
+                    {"cron": "0 */12 * * *", "max_delay_seconds": 30}
+                ],
+            },
+            "heartbeat": {"interval_in_seconds": 300, "miss_until_inactive": 1},
+        }
+
+        invalid_values = (
+            (None, RequiredArgument),
+            ("not-a-mapping", RequiredArgument),
+            ([], RequiredArgument),
+            ({"excluded_paths": None}, InvalidArgumentType),
+            ({"excluded_paths": "/opt/private"}, InvalidArgumentType),
+            ({"excluded_paths": b"/opt/private"}, InvalidArgumentType),
+            ({"excluded_paths": 42}, InvalidArgumentType),
+            ({"excluded_paths": {"path": "/opt/private"}}, InvalidArgumentType),
+            ({"excluded_paths": [42]}, InvalidArgumentType),
+            ({"excluded_paths": [None]}, InvalidArgumentType),
+            ({"excluded_paths": ["/opt/private", False]}, InvalidArgumentType),
+        )
+        for file_search, error in invalid_values:
+            with self.subTest(file_search=file_search):
+                config = deepcopy(agent_config)
+                config["file_search"] = file_search
+                with self.assertRaises(error):
+                    self.gmp.modify_agent_control_scan_config(
+                        "3b4be213-281f-49ee-b457-5a5f34f71510",
+                        config={
+                            "agent_defaults": config,
+                            "agent_control_defaults": {
+                                "update_to_latest": False
+                            },
+                        },
+                    )
+                self.connection.send.has_not_been_called()
