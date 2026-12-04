@@ -1206,7 +1206,7 @@ wheels = [
 
 [[package]]
 name = "python-gvm"
-version = "27.11.0"
+version = "27.11.1.dev1"
 source = { editable = "." }
 default-groups = "all"
 dependencies = [
