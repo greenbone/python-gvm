@@ -14,6 +14,7 @@ from gvm.protocols.gmp.requests.next._agent_installer_instructions import (
 )
 from gvm.protocols.gmp.requests.next._agents import Agents
 from gvm.protocols.gmp.requests.next._audit_report import AuditReport
+from gvm.protocols.gmp.requests.next._auth import Authentication
 from gvm.protocols.gmp.requests.next._credential_stores import CredentialStores
 from gvm.protocols.gmp.requests.next._credentials import (
     ActiveDirectoryTlsMode,
@@ -83,7 +84,6 @@ from ..v227 import (
     Alerts,
     AuditReports,
     Audits,
-    Authentication,
     CertBundAdvisories,
     Cpes,
     CredentialFormat,
