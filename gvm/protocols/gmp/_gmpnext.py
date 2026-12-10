@@ -21,6 +21,7 @@ from .requests.next import (
     Agents,
     AliveTest,
     AuditReport,
+    Authentication,
     Credentials,
     CredentialStoreCredentialType,
     CredentialStores,
@@ -70,6 +71,100 @@ class GMPNext(GMPv227[T]):
     @staticmethod
     def get_protocol_version() -> tuple[int, int]:
         return (22, 8)
+
+    def authenticate(
+        self, username: str, password: str, *, request_token: bool = False
+    ) -> T:
+        """Authenticate to gvmd with a username and password.
+
+        Args:
+            username: Username.
+            password: Password.
+            request_token: Whether to request an access and refresh token pair.
+
+        Raises:
+            RequiredArgument: If username or password is not provided.
+        """
+        response = self._send_request(
+            Authentication.authenticate(
+                username, password, request_token=request_token
+            )
+        )
+        self._authenticated = response.is_success
+        return self._transform(response)
+
+    def authenticate_with_token(self, access_token: str) -> T:
+        """Authenticate to gvmd with an access JWT.
+
+        Args:
+            access_token: Unexpired access JWT.
+
+        Raises:
+            RequiredArgument: If access_token is not provided.
+        """
+        response = self._send_request(
+            Authentication.authenticate_with_token(access_token)
+        )
+        self._authenticated = response.is_success
+        return self._transform(response)
+
+    def refresh_token(self, access_token: str, refresh_token: str) -> T:
+        """Rotate an access and refresh token pair.
+
+        This command can be sent before authentication. It does not change the
+        authentication state of the connection. Keep both replacement tokens
+        from a successful response; the old refresh token cannot be reused.
+
+        Args:
+            access_token: Access JWT, which may be expired.
+            refresh_token: Current refresh token.
+
+        Raises:
+            RequiredArgument: If either token is not provided.
+        """
+        return self._send_request_and_transform_response(
+            Authentication.refresh_token(access_token, refresh_token)
+        )
+
+    def logout(
+        self,
+        *,
+        access_token: str | None = None,
+        refresh_token: str | None = None,
+    ) -> T:
+        """Log out the connection or revoke a token session.
+
+        Without tokens, only the authenticated connection is logged out.
+        Supply both tokens to revoke their session, including before
+        authentication. The access JWT may be expired. Other login sessions
+        are unaffected, and issued access JWTs remain valid until expiration.
+
+        Args:
+            access_token: Access JWT for token-based logout.
+            refresh_token: Refresh token identifying the session to revoke.
+
+        Raises:
+            RequiredArgument: If either token is missing in token mode.
+        """
+        response = self._send_request(
+            Authentication.logout(
+                access_token=access_token, refresh_token=refresh_token
+            )
+        )
+        if response.is_success:
+            self._authenticated = False
+        return self._transform(response)
+
+    def disconnect(self) -> None:
+        """Disconnect and clear the connection's authentication state.
+
+        Disconnecting does not revoke a refresh-token session. Use token-based
+        logout to revoke it.
+        """
+        try:
+            super().disconnect()
+        finally:
+            self._authenticated = False
 
     def get_agent_installer_instruction(
         self,
