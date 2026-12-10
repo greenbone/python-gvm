@@ -61,6 +61,22 @@ class AuthenticationTestCase(unittest.TestCase):
             b"<refresh_token>refresh</refresh_token></refresh_token>",
         )
 
+    def test_refresh_token_renew(self) -> None:
+        for renew, attribute in (
+            (None, b""),
+            (False, b' renew="0"'),
+            (True, b' renew="1"'),
+        ):
+            with self.subTest(renew=renew):
+                request = Authentication.refresh_token(
+                    "access", "refresh", renew=renew
+                )
+                self.assertEqual(
+                    bytes(request),
+                    b"<refresh_token" + attribute + b"><token>access</token>"
+                    b"<refresh_token>refresh</refresh_token></refresh_token>",
+                )
+
     def test_refresh_token_missing_tokens(self) -> None:
         for access, refresh, argument in (
             (None, "refresh", "access_token"),
