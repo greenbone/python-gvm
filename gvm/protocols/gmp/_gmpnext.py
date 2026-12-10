@@ -108,7 +108,13 @@ class GMPNext(GMPv227[T]):
         self._authenticated = response.is_success
         return self._transform(response)
 
-    def refresh_token(self, access_token: str, refresh_token: str) -> T:
+    def refresh_token(
+        self,
+        access_token: str,
+        refresh_token: str,
+        *,
+        renew: bool | None = None,
+    ) -> T:
         """Rotate an access and refresh token pair.
 
         This command can be sent before authentication. It does not change the
@@ -118,12 +124,17 @@ class GMPNext(GMPv227[T]):
         Args:
             access_token: Access JWT, which may be expired.
             refresh_token: Current refresh token.
+            renew: Whether to extend the session deadline. False preserves
+                the existing expiration. True grants the configured lifetime.
+                If omitted, gvmd uses renewal behavior.
 
         Raises:
             RequiredArgument: If either token is not provided.
         """
         return self._send_request_and_transform_response(
-            Authentication.refresh_token(access_token, refresh_token)
+            Authentication.refresh_token(
+                access_token, refresh_token, renew=renew
+            )
         )
 
     def logout(

@@ -4,6 +4,7 @@
 
 from gvm.errors import RequiredArgument
 from gvm.protocols.core import Request
+from gvm.utils import to_bool
 from gvm.xml import XmlCommand
 
 from ..v224 import Authentication as AuthenticationV224
@@ -62,12 +63,21 @@ class Authentication(AuthenticationV224):
         return cmd
 
     @classmethod
-    def refresh_token(cls, access_token: str, refresh_token: str) -> Request:
+    def refresh_token(
+        cls,
+        access_token: str,
+        refresh_token: str,
+        *,
+        renew: bool | None = None,
+    ) -> Request:
         """Rotate an access and refresh token pair.
 
         Args:
             access_token: Access JWT, which may be expired.
             refresh_token: Current refresh token.
+            renew: Whether to extend the session deadline. False preserves
+                the existing expiration. True grants the configured lifetime.
+                If omitted, gvmd uses renewal behavior.
 
         Raises:
             RequiredArgument: If either token is not provided.
@@ -82,6 +92,8 @@ class Authentication(AuthenticationV224):
             )
 
         cmd = XmlCommand("refresh_token")
+        if renew is not None:
+            cmd.set_attribute("renew", to_bool(renew))
         cmd.add_element("token", access_token)
         cmd.add_element("refresh_token", refresh_token)
         return cmd

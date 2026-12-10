@@ -92,6 +92,20 @@ class GMPAuthenticateTestCase(GmpAuthenticateTestMixin, GMPTestCase):
                     "1800000900",
                 )
 
+    def test_refresh_token_renew(self):
+        for renew, attribute in (
+            (None, b""),
+            (False, b' renew="0"'),
+            (True, b' renew="1"'),
+        ):
+            with self.subTest(renew=renew):
+                self.gmp.refresh_token("access", "refresh", renew=renew)
+                self.connection.send.has_been_called_with(
+                    b"<refresh_token" + attribute + b"><token>access</token>"
+                    b"<refresh_token>refresh</refresh_token></refresh_token>"
+                )
+                self.assertFalse(self.gmp.is_authenticated())
+
     def test_refresh_preserves_authentication_state(self):
         for authenticated in (False, True):
             for status in (200, 400, 503):
