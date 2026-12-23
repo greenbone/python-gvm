@@ -330,7 +330,7 @@ class SSHConnection:
             raise GvmError(f"SSH Connection failed: {e}") from None
 
         self._stdin, self._stdout, self._stderr = self._client.exec_command(
-            "", get_pty=False
+            "", timeout=self._timeout, get_pty=False
         )
 
     def disconnect(self) -> None:
