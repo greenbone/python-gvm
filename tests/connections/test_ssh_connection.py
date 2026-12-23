@@ -90,6 +90,20 @@ class SSHConnectionTestCase(unittest.TestCase):
             self.assertEqual(ssh_connection._stderr, "c")
             ssh_connection.disconnect()
 
+    def test_connect_passes_timeout_to_channel(self):
+        with patch("paramiko.SSHClient", autospec=True) as SSHClientMock:  # noqa: N806
+            client_mock = SSHClientMock.return_value
+            client_mock.exec_command.return_value = ["a", "b", "c"]
+            ssh_connection = SSHConnection(
+                known_hosts_file=self.known_hosts_file, timeout=1.5
+            )
+
+            ssh_connection.connect()
+            client_mock.exec_command.assert_called_once_with(
+                "", timeout=1.5, get_pty=False
+            )
+            ssh_connection.disconnect()
+
     def test_connect_auto_accept_host(self):
         with patch("paramiko.SSHClient", autospec=True) as SSHClientMock:  # noqa: N806
             client_mock = SSHClientMock.return_value
