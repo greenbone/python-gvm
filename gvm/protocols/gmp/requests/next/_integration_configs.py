@@ -97,9 +97,9 @@ class IntegrationConfigs:
         # <oidc> element
         oidc = cmd.add_element("oidc")
         if oidc_provider_url is not None:
-            oidc.add_element("oidc_provider_url", oidc_provider_url)
+            oidc.add_element("url", oidc_provider_url)
         else:
-            oidc.add_element("oidc_provider_url")
+            oidc.add_element("url")
 
         oidc_client = oidc.add_element("client")
         if oidc_provider_client_id is not None:
