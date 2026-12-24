@@ -109,7 +109,10 @@ class GmpModifyCredentialStoreTestMixin:
         self.connection.send.has_been_called_with(
             b'<modify_credential_store credential_store_id="cs1">'
             b"<preferences>"
-            b"<app_id>foo</app_id>"
+            b"<preference>"
+            b"<name>app_id</name>"
+            b"<value>foo</value>"
+            b"</preference>"
             b"</preferences>"
             b"</modify_credential_store>"
         )
@@ -123,7 +126,10 @@ class GmpModifyCredentialStoreTestMixin:
         self.connection.send.has_been_called_with(
             b'<modify_credential_store credential_store_id="cs1">'
             b"<preferences>"
-            b"<client_cert>Zm9v</client_cert>"
+            b"<preference>"
+            b"<name>client_cert</name>"
+            b"<value>Zm9v</value>"
+            b"</preference>"
             b"</preferences>"
             b"</modify_credential_store>"
         )
@@ -137,7 +143,10 @@ class GmpModifyCredentialStoreTestMixin:
         self.connection.send.has_been_called_with(
             b'<modify_credential_store credential_store_id="cs1">'
             b"<preferences>"
-            b"<client_key>Zm9v</client_key>"
+            b"<preference>"
+            b"<name>client_key</name>"
+            b"<value>Zm9v</value>"
+            b"</preference>"
             b"</preferences>"
             b"</modify_credential_store>"
         )
@@ -151,7 +160,10 @@ class GmpModifyCredentialStoreTestMixin:
         self.connection.send.has_been_called_with(
             b'<modify_credential_store credential_store_id="cs1">'
             b"<preferences>"
-            b"<client_pkcs12_file>Zm9v</client_pkcs12_file>"
+            b"<preference>"
+            b"<name>client_pkcs12_file</name>"
+            b"<value>Zm9v</value>"
+            b"</preference>"
             b"</preferences>"
             b"</modify_credential_store>"
         )
@@ -165,7 +177,10 @@ class GmpModifyCredentialStoreTestMixin:
         self.connection.send.has_been_called_with(
             b'<modify_credential_store credential_store_id="cs1">'
             b"<preferences>"
-            b"<passphrase>foo</passphrase>"
+            b"<preference>"
+            b"<name>passphrase</name>"
+            b"<value>foo</value>"
+            b"</preference>"
             b"</preferences>"
             b"</modify_credential_store>"
         )
@@ -179,7 +194,10 @@ class GmpModifyCredentialStoreTestMixin:
         self.connection.send.has_been_called_with(
             b'<modify_credential_store credential_store_id="cs1">'
             b"<preferences>"
-            b"<server_ca_cert>Zm9v</server_ca_cert>"
+            b"<preference>"
+            b"<name>server_ca_cert</name>"
+            b"<value>Zm9v</value>"
+            b"</preference>"
             b"</preferences>"
             b"</modify_credential_store>"
         )
@@ -208,12 +226,30 @@ class GmpModifyCredentialStoreTestMixin:
             b"<path>/api</path>"
             b"<comment>why was 6 afraid of 7? because 7 8 9</comment>"
             b"<preferences>"
-            b"<app_id>appId</app_id>"
-            b"<client_cert>Y2xpZW50Q2VydA==</client_cert>"
-            b"<client_key>Y2xpZW50S2V5</client_key>"
-            b"<client_pkcs12_file>Y2xpZW50UGtjczEyRmlsZQ==</client_pkcs12_file>"
-            b"<passphrase>secret</passphrase>"
-            b"<server_ca_cert>c2VydmVyQ2FDZXJ0</server_ca_cert>"
+            b"<preference>"
+            b"<name>app_id</name>"
+            b"<value>appId</value>"
+            b"</preference>"
+            b"<preference>"
+            b"<name>client_cert</name>"
+            b"<value>Y2xpZW50Q2VydA==</value>"
+            b"</preference>"
+            b"<preference>"
+            b"<name>client_key</name>"
+            b"<value>Y2xpZW50S2V5</value>"
+            b"</preference>"
+            b"<preference>"
+            b"<name>client_pkcs12_file</name>"
+            b"<value>Y2xpZW50UGtjczEyRmlsZQ==</value>"
+            b"</preference>"
+            b"<preference>"
+            b"<name>passphrase</name>"
+            b"<value>secret</value>"
+            b"</preference>"
+            b"<preference>"
+            b"<name>server_ca_cert</name>"
+            b"<value>c2VydmVyQ2FDZXJ0</value>"
+            b"</preference>"
             b"</preferences>"
             b"</modify_credential_store>"
         )

@@ -7,9 +7,21 @@ from base64 import b64encode
 from gvm.errors import RequiredArgument
 from gvm.protocols.core import Request
 from gvm.utils import to_bool
-from gvm.xml import XmlCommand
+from gvm.xml import XmlCommand, XmlCommandElement
 
 from .._entity_id import EntityID
+
+
+def _add_preference(
+    preferences: XmlCommandElement, name: str, value: str
+) -> None:
+    preference = preferences.add_element("preference")
+    preference.add_element("name", name)
+    preference.add_element("value", value)
+
+
+def _encode_file(content: str) -> str:
+    return b64encode(content.encode("ascii")).decode("ascii")
 
 
 class CredentialStores:
@@ -34,7 +46,7 @@ class CredentialStores:
             )
 
         cmd = XmlCommand("get_credential_stores")
-        cmd.add_element("credential_store_id", str(credential_store_id))
+        cmd.set_attribute("credential_store_id", str(credential_store_id))
 
         if details is not None:
             cmd.set_attribute("details", to_bool(details))
@@ -123,28 +135,24 @@ class CredentialStores:
         preferences = cmd.add_element("preferences")
 
         if app_id:
-            preferences.add_element("app_id", app_id)
+            _add_preference(preferences, "app_id", app_id)
         if client_cert:
-            preferences.add_element(
-                "client_cert",
-                b64encode(client_cert.encode("ascii")).decode("ascii"),
+            _add_preference(
+                preferences, "client_cert", _encode_file(client_cert)
             )
         if client_key:
-            preferences.add_element(
-                "client_key",
-                b64encode(client_key.encode("ascii")).decode("ascii"),
-            )
+            _add_preference(preferences, "client_key", _encode_file(client_key))
         if client_pkcs12_file:
-            preferences.add_element(
+            _add_preference(
+                preferences,
                 "client_pkcs12_file",
-                b64encode(client_pkcs12_file.encode("ascii")).decode("ascii"),
+                _encode_file(client_pkcs12_file),
             )
         if passphrase:
-            preferences.add_element("passphrase", passphrase)
+            _add_preference(preferences, "passphrase", passphrase)
         if server_ca_cert:
-            preferences.add_element(
-                "server_ca_cert",
-                b64encode(server_ca_cert.encode("ascii")).decode("ascii"),
+            _add_preference(
+                preferences, "server_ca_cert", _encode_file(server_ca_cert)
             )
 
         return cmd
