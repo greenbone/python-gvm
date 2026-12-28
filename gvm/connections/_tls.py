@@ -36,7 +36,8 @@ class TLSConnection(AbstractGvmConnection):
         Create a new TLSConnection instance.
 
         Args:
-            timeout: Timeout in seconds for the connection.
+            timeout: Timeout in seconds for the connection. None to wait
+                indefinitely. Default is 60 seconds.
             hostname: DNS name or IP address of the remote TLS server.
             port: Port for the TLS connection. Default is 9390.
             certfile: Path to PEM encoded certificate file. See

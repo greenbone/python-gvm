@@ -73,7 +73,7 @@ class AbstractGvmConnection(ABC):
 
     def __init__(self, timeout: int | float | None = DEFAULT_TIMEOUT):
         self._socket: socketlib.SocketType | None = None
-        self._timeout = timeout if timeout is not None else DEFAULT_TIMEOUT
+        self._timeout = timeout
 
     def _read(self) -> bytes:
         if self._socket is None:

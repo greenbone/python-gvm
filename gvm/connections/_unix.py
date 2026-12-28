@@ -29,7 +29,8 @@ class UnixSocketConnection(AbstractGvmConnection):
 
         Args:
             path: Path to the socket. Default is "/run/gvmd/gvmd.sock".
-            timeout: Timeout in seconds for the connection. Default is 60 seconds.
+            timeout: Timeout in seconds for the connection. None to wait
+                indefinitely. Default is 60 seconds.
         """
         super().__init__(timeout=timeout)
 

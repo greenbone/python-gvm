@@ -5,7 +5,7 @@
 
 import ssl
 import unittest
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 from gvm.connections import (
     DEFAULT_TIMEOUT,
@@ -40,7 +40,7 @@ class GvmConnectionTestCase(unittest.TestCase):
         connection = DummyConnection(timeout=None)
 
         self.assertIsNone(connection._socket)
-        self.assertEqual(connection._timeout, DEFAULT_TIMEOUT)
+        self.assertIsNone(connection._timeout)
 
     def test_read_no_data(self):
         read_mock = MagicMock()
@@ -127,6 +127,16 @@ class GvmConnectionTestCase(unittest.TestCase):
             GvmError, msg="Timeout while reading the response"
         ):
             connection.read()
+
+    def test_read_without_timeout(self):
+        connection = DummyConnection(timeout=None)
+        connection._read = MagicMock(return_value=b"<foo/>")
+
+        with patch(
+            "gvm.connections._connection.time",
+            side_effect=[0, DEFAULT_TIMEOUT + 1],
+        ):
+            self.assertEqual(connection.read(), b"<foo/>")
 
     def test_is_gvm_connection(self):
         connection = DummyConnection()

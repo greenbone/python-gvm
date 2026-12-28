@@ -28,9 +28,15 @@ class TLSConnectionTestCase(unittest.TestCase):
             hostname=None,
             port=None,
             password=None,
-            timeout=None,
         )
         self.check_default_values(connection)
+
+    def test_connect_without_timeout(self):
+        with patch("ssl.SSLContext") as SSHContextMock:  # noqa: N806
+            socket_mock = SSHContextMock.return_value.wrap_socket.return_value
+            connection = TLSConnection(timeout=None)
+            connection.connect()
+            socket_mock.settimeout.assert_called_once_with(None)
 
     def check_default_values(self, tls_connection: TLSConnection):
         self.assertIsNone(tls_connection.certfile)

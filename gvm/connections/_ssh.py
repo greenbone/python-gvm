@@ -55,7 +55,8 @@ class SSHConnection:
         Create a new SSH connection instance.
 
         Args:
-            timeout: Timeout in seconds for the connection.
+            timeout: Timeout in seconds for the connection. None to wait
+                indefinitely. Default is 60 seconds.
             hostname: DNS name or IP address of the remote server. Default is
                 127.0.0.1.
             port: Port of the remote SSH server. Default is port 22.

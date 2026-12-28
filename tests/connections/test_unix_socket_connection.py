@@ -115,8 +115,16 @@ class UnixSocketConnectionTestCase(unittest.TestCase):
         self.check_default_values(connection)
 
     def test_init_with_none(self):
-        connection = UnixSocketConnection(path=None, timeout=None)
+        connection = UnixSocketConnection(path=None)
         self.check_default_values(connection)
+
+    def test_connect_without_timeout(self):
+        connection = UnixSocketConnection(path=self.socket_name, timeout=None)
+        self.addCleanup(connection.disconnect)
+
+        connection.connect()
+
+        self.assertIsNone(connection._socket.gettimeout())
 
     def check_default_values(self, connection: UnixSocketConnection):
         self.assertEqual(connection._timeout, DEFAULT_TIMEOUT)
